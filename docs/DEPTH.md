@@ -28,5 +28,9 @@
 | TRAP-50 | 两条召回路径分数级差过大 | 采用秩融合，缩放后排序一致 | `src/cartcharge/cart_neighbors/postings.py` | `tests/test_recall.py::TestRecall::test_rank_fusion_is_invariant_under_channel_scaling` |
 | TRAP-53 | 同批次其余请求有不同长度 | 按请求独立构造和裁决候选 | `src/cartcharge/checkout_slip/service.py` | `tests/test_receipt.py::TestReceipt::test_mixed_batch_matches_single_request` |
 | TRAP-54 | 词典更新时旧检索条目被复用 | 联动更新各阶段版本与输入指纹 | `src/cartcharge/battery_schemas/service.py` | `tests/test_receipt.py::TestReceipt::test_revision_invalidates_every_stage_and_returns_from_new_process` |
+| TRAP-55 | 续问只改里程却丢了前单接口与保底余电 | 未显式给出的事实从前单继承，显式值与内联接驳器优先 | `src/cartcharge/trip_requirements/service.py`、`src/cartcharge/trip_requirements/rewrite.py` | `tests/test_followup.py::TestFollowUpFacts` |
+| TRAP-56 | 新排除车型仍命中原搜索词进入车位表 | 本回合并集前单排除项，在全部召回通道之前剔除 | `src/cartcharge/trip_requirements/service.py` | `tests/test_followup.py::TestFollowUpExclusions` |
+| TRAP-57 | 续问未重述俗称而俗称已改指另一款车 | 沿用前单锚定词条而非套用新词义，重述时才按当前词典解释 | `src/cartcharge/trip_requirements/service.py` | `tests/test_followup.py::TestAliasDrift` |
+| TRAP-58 | 跨进程续问拿不到前单找车线索 | 前单事实与正负词条随回执持久化，旧台账经 schema 迁移补列 | `src/cartcharge/checkout_slip/service.py`、`src/cartcharge/store.py` | `tests/test_followup.py::TestAliasDrift::test_end_to_end_drift_keeps_original_recall_after_republish` |
 
 变动的完整示例在 `sample_data/cart-checkin.json`。依次执行登记、发布、正常查询、线上事件、退化查询、增量发布及回滚，由 `demo` 在独立台账重放。

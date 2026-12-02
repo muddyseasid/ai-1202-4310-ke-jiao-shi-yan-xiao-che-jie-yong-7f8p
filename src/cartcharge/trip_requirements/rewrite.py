@@ -87,6 +87,18 @@ def signed_terms(line):
 INLINE_FOCUS = re.compile(r'(?<!\S)接口=([^，；、,;\s]+)')
 
 
+def merge_followup_facts(incoming, inherited):
+    """续问只给部分事实时，沿用前单的接口与保底余电等约束。
+
+    新请求显式给出的字段覆盖前单；未给出的字段从前单继承。``locale`` 仅用于
+    查询理解，不进入业务裁决事实。
+    """
+    merged = dict(inherited or {})
+    merged.update(incoming)
+    merged.pop('locale', None)
+    return merged
+
+
 def extract_focus(body, facts):
     qualifier = None
     filtered = dict(facts)

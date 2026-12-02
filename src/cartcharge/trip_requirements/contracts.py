@@ -22,6 +22,8 @@ class SearchTerms:
     rewrites: tuple[Span, ...]
     carried: bool
     facts: dict
+    anchors: tuple[str, ...] = ()
+    carried_exclusions: tuple[str, ...] = ()
 
 
 def normalize_with_offsets(raw):

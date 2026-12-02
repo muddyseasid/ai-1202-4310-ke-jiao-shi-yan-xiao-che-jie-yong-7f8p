@@ -3,7 +3,7 @@ from pathlib import Path
 import sqlite3
 
 
-SCHEMA = SCHEMA_VERSION = 1
+SCHEMA = SCHEMA_VERSION = 2
 SCHEMA_PATH = Path(__file__).with_name('schema.sql')
 
 
@@ -13,7 +13,17 @@ def initialize(connection):
     if existing > SCHEMA_VERSION:
         raise RuntimeError(f'Unsupported catalog schema {existing}; expected {SCHEMA_VERSION}')
     if existing < SCHEMA_VERSION:
-        connection.executescript(SCHEMA_PATH.read_text(encoding='utf-8'))
+        if existing == 0:
+            connection.executescript(SCHEMA_PATH.read_text(encoding='utf-8'))
+        else:
+            _migrate(connection, existing)
+
+
+def _migrate(connection, existing):
+    if existing < 2:
+        # 续问需要继承前单的业务事实与找车词条锚点。
+        connection.execute("ALTER TABLE served_requests ADD COLUMN context TEXT NOT NULL DEFAULT '{}'")
+        connection.execute('PRAGMA user_version=2')
 
 
 
